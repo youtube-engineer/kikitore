@@ -6,7 +6,7 @@
 <title>リスニングプレーヤー</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <style>
-:root{--bg:#fff;--bg2:#f3f4f2;--ink:#1c1c1e;--sub:#8a8a8e;--line:#e8e8e6;--acc:#1c1c1e;--acc-soft:#efefec;--fav:#e5484d;--rep:#e8930c}
+:root{--bg:#fff;--bg2:#f3f4f2;--ink:#2c2c2e;--sub:#8a8a8e;--line:#e8e8e6;--acc:#505054;--acc-soft:#efefec;--fav:#e5484d;--rep:#e8930c}
 @media (prefers-color-scheme:dark){:root{--bg:#121212;--bg2:#1e1e1e;--ink:#f2f2f2;--sub:#8e8e93;--line:#2c2c2e;--acc:#f2f2f2;--acc-soft:#2a2a2c;--fav:#ff6369;--rep:#f5a524}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -62,13 +62,15 @@ svg.i{width:24px;height:24px;fill:currentColor;display:block}
 .tabs button{padding:12px 0 10px;font-size:14.5px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}
 ul.tracks{list-style:none;margin:0 -16px;padding:0}
-ul.tracks li{display:grid;grid-template-columns:48px 1fr auto 48px;align-items:center;min-height:58px;padding-right:4px;border-bottom:1px solid var(--line);cursor:pointer}
+ul.tracks li{display:grid;grid-template-columns:48px 1fr auto auto 48px;align-items:center;min-height:58px;padding-right:4px;border-bottom:1px solid var(--line);cursor:pointer}
 ul.tracks li:active{background:var(--bg2)}
 .tno{text-align:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .tname{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li.cur .tname,li.cur .tno{color:var(--acc);font-weight:700}
-.chk{color:var(--acc);width:20px;height:20px}
-.chk svg.i{width:20px;height:20px}
+.tsp{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;margin-right:6px;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.chk2,.chk{color:var(--acc);width:20px;height:20px}
+.chk svg.i,.chk2 svg.i{width:20px;height:20px}
+.spc{display:flex;align-items:center}
 .ib{width:48px;height:48px;display:grid;place-items:center;color:#c4c4c6}
 .ib.fav{color:var(--fav)}
 .ib svg.i{width:22px;height:22px}
@@ -125,7 +127,7 @@ li.empty{display:block;text-align:center;color:var(--sub);font-size:14px;padding
 .cb2.track svg.i{width:24px!important;height:24px!important;margin:13px 0}
 .cb2 svg.i{width:34px;height:34px}
 .cb2:disabled{opacity:.3}
-.playbtn{width:72px;height:72px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.playbtn{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center}
 .playbtn svg.i{width:34px;height:34px}
 .status{min-height:20px;text-align:center;font-size:13px;color:var(--sub);margin:2px 0 2px}
 .status.rep{color:var(--ink);font-weight:700}
@@ -159,13 +161,17 @@ li.empty{display:block;text-align:center;color:var(--sub);font-size:14px;padding
 .pm.one:disabled{opacity:.35}
 .spval{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc);text-align:right}
 /* 英文(文字起こし) */
-.scriptv{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:2px 0 6px}
+.scriptv{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:2px 0 6px}
 .shead2{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-bottom:4px}
 .shead2 .acts{display:flex;gap:14px}
 .shead2 button{color:var(--acc);font-size:13.5px}
 .shead2 button.on{font-weight:700}
 .script{flex:1 1 0;min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0}
 .sl{display:block;width:100%;text-align:left;padding:10px 12px;margin:2px 0;border-radius:10px;font-size:17px;line-height:1.65;color:var(--sub);letter-spacing:.005em}
+.sl{-webkit-user-select:text;user-select:text;cursor:pointer}
+.selbtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:var(--acc);color:var(--bg);border-radius:22px;padding:11px 18px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sl.insel{box-shadow:inset 3px 0 0 var(--ink);background:var(--bg2)}
+.sl.insel.now{background:var(--acc-soft)}
 .sl.now{color:var(--ink);background:var(--acc-soft);font-weight:600}
 .sl .ts{display:block;font-size:11px;color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
 .trbox{padding:22px 10px;text-align:center}
@@ -187,7 +193,7 @@ li.empty{display:block;text-align:center;color:var(--sub);font-size:14px;padding
 .speedbig small{font-size:14px;color:var(--sub);font-weight:400;margin-left:6px}
 .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sgrid button{height:46px;border-radius:10px;background:var(--bg2);font-size:16px;font-variant-numeric:tabular-nums}
-.sgrid button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.sgrid button.on{background:var(--acc);color:var(--bg);font-weight:700}
 .fine{display:grid;grid-template-columns:44px 1fr 44px;gap:12px;align-items:center;margin:16px 0 4px}
 .fine button{height:44px;border-radius:10px;background:var(--bg2);font-size:22px}
 .fine input{width:100%;accent-color:var(--acc)}
@@ -214,7 +220,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
 .dlg input[type=text],.dlg select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);margin-bottom:10px}
 .dlg .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .dlg .btns button,.dlg .wide{padding:12px;border-radius:10px;background:var(--bg2);font-weight:700;font-size:15px}
-.dlg .btns .ok{background:var(--ink);color:var(--bg)}
+.dlg .btns .ok{background:var(--acc);color:var(--bg)}
 .dlg .btns .danger{background:var(--fav);color:#fff}
 .dlg .wide{width:100%;margin-top:10px;font-weight:400}
 .dlg .prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:12px 0 4px}
@@ -242,6 +248,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
     <div id="libMain" class="hide">
       <div class="shelf" id="books"></div>
       <p class="usage" id="usage"></p>
+      <p class="usage" style="margin-top:6px">版 2026.12.01-c</p>
       <button id="folderBtn" class="hide" data-add="folder"></button>
     </div>
   </section>
@@ -283,6 +290,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
   <div class="scriptv hide" id="scriptView">
     <div class="shead2"><span id="scriptInfo">英文</span><span class="acts"><button id="scriptMenu">その他</button></span></div>
     <div class="script" id="script"></div>
+    <button id="selRepeat" class="selbtn hide">選んだ部分をくり返す</button>
   </div>
   <div class="ptitle"><div style="min-width:0"><h2 id="sTitle"></h2><div class="no" id="sNo"></div></div><button class="ib" id="sFav" aria-label="お気に入り"></button></div>
   <div class="seekwrap">
@@ -326,11 +334,11 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
 
 <!-- 設定シート -->
 <div class="sheetbg hide" id="setSheet"><div class="bs">
-  <div class="grab"></div><h3>再生の設定</h3>
+  <div class="grab"></div><h3>再生の設定</h3><p style="text-align:center;font-size:12px;color:var(--sub);margin:-8px 0 8px">版 2026.12.01-c</p>
   <div class="setrow"><div class="lab">「もう一度」で戻る秒数</div><div class="seg" id="segBack"></div></div>
-  <div class="setrow"><div class="lab">トラックの間をあける<small>次のトラックが始まるまで待ちます。単語の暗記や音読に</small></div><div class="seg" id="segTGap"></div></div>
-  <div class="setrow"><div class="lab">英文の1文ごとに止める<small>英文を作ったトラックで、文の終わりごとに止まります。リピーティング・シャドーイングの練習に</small></div><div class="seg" id="segSGap"></div></div>
-  <div class="setrow"><div class="lab">区間リピートの間をあける<small>「区間」や「今の文をくり返す」のとき、くり返す前に止まります</small></div><div class="seg" id="segGap"></div></div>
+  <div class="setrow"><div class="lab">① 1文ごとの休み<small>英文の1文が終わるたびに止まって、次の文まで待ちます(英文を作った音声のみ)</small></div><div class="seg" id="segSGap"></div></div>
+  <div class="setrow"><div class="lab">② くり返す前の休み<small>「1文リピート」「区間」で、同じところをもう一度流す前に待ちます</small></div><div class="seg" id="segGap"></div></div>
+  <div class="setrow"><div class="lab">③ 音声の終わりの休み<small>音声を最後まで聞いたあと、次の音声や「1曲リピート」が始まるまで待ちます</small></div><div class="seg" id="segTGap"></div></div>
   <div class="setrow kbonly"><div class="lab">キーボード</div><div class="keys">
     <div><kbd>Space</kbd> 再生と一時停止、<kbd>R</kbd> もう一度</div>
     <div><kbd>←</kbd><kbd>→</kbd> 5秒、<kbd>J</kbd><kbd>L</kbd> 10秒</div>
@@ -382,11 +390,20 @@ const DB={db:null,
   all(name){return new Promise(res=>{if(!DB.db)return res([]);try{const r=DB.db.transaction(name,'readonly').objectStore(name).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])}catch(e){res([])}})},
   run(names,fn){return new Promise(res=>{if(!DB.db)return res(false);try{const t=DB.db.transaction(names,'readwrite');fn(t);t.oncomplete=()=>res(true);t.onerror=t.onabort=e=>{e&&e.preventDefault&&e.preventDefault();res(false)}}catch(e){res(false)}})},
   putBook(b){return DB.run(['books'],t=>t.objectStore('books').put({id:b.id,name:b.name,added:b.added,color:b.color}))},
-  putTrack(x){return DB.run(['tracks'],t=>t.objectStore('tracks').put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0}))},
-  putTracks(arr){return DB.run(['tracks'],t=>{const s=t.objectStore('tracks');arr.forEach(x=>s.put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0}))})},
+  putTrack(x){return DB.run(['tracks'],t=>t.objectStore('tracks').put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0,speed:x.speed||null}))},
+  putTracks(arr){return DB.run(['tracks'],t=>{const s=t.objectStore('tracks');arr.forEach(x=>s.put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0,speed:x.speed||null}))})},
+  patch(x,fields){return new Promise(res=>{if(!DB.db)return res(false);try{const tx=DB.db.transaction(['tracks'],'readwrite');const st=tx.objectStore('tracks');const g=st.get(x.id);
+    g.onsuccess=()=>{const r=g.result;if(!r)return;fields.forEach(f=>{r[f]=x[f]==null?null:x[f]});st.put(r)};
+    tx.oncomplete=()=>{res(true);try{bc&&bc.postMessage({id:x.id,f:Object.fromEntries(fields.map(f=>[f,x[f]==null?null:x[f]]))})}catch(e){}};
+    tx.onerror=tx.onabort=e=>{e&&e.preventDefault&&e.preventDefault();res(false)}}catch(e){res(false)}})},
   delTrack(id){return DB.run(['tracks'],t=>t.objectStore('tracks').delete(id))},
   delBook(b){return DB.run(['books','tracks'],t=>{t.objectStore('books').delete(b.id);b.tracks.forEach(x=>t.objectStore('tracks').delete(x.id))})}};
 
+/* ---------- 他のタブとの同期 ---------- */
+let bc=null;try{bc=new BroadcastChannel('kikitore')}catch(e){}
+if(bc)bc.onmessage=e=>{const d=e.data||{};let t=null;for(const b of books){t=b.tracks.find(x=>x.id===d.id);if(t)break}if(!t)return;Object.assign(t,d.f);
+  if(cur&&cur.id===t.id){if('skips' in d.f)paintSkips();if('speed' in d.f)setSpeed(t.speed!=null?t.speed:1,true);if('tr' in d.f)renderScript();updNow()}
+  if(openBook)renderBook()};
 /* ---------- 状態 ---------- */
 let books=[],openBook=null,tab='all',editMode=false;
 let cur=null,queue=[],qi=-1,urlNow=null;
@@ -512,20 +529,21 @@ function renderBook(){const b=openBook;if(!b)return;const st=bookStats(b);
   const list=tabList(b);const ul=$('tracks');ul.innerHTML='';
   if(!list.length){ul.innerHTML='<li class="empty">'+(tab==='fav'?'ハートを付けたトラックがここに表示されます':tab==='todo'?'すべてのトラックを学習しました':'トラックがありません')+'</li>';return}
   list.forEach((t,i)=>{const li=document.createElement('li');const isCur=cur&&cur.id===t.id;if(isCur)li.className='cur';
-    li.innerHTML='<span class="tno">'+(b.tracks.indexOf(t)+1)+'</span><span class="tname"></span><span class="chk">'+(t.played?CHECK:'')+'</span>'+
+    li.innerHTML='<span class="tno">'+(b.tracks.indexOf(t)+1)+'</span><span class="tname"></span><span class="spc">'+(t.speed!=null&&t.speed!==1?'<span class="tsp">'+sp(t.speed)+'</span>':'')+'</span><span class="chk2">'+(t.played?CHECK:'')+'</span>'+
       (editMode?'<button class="ib del" data-act="del">削除</button>':'<button class="ib'+(t.fav?' fav':'')+'" data-act="fav" aria-label="お気に入り">'+(t.fav?HEART_ON:HEART_OFF)+'</button>');
     li.querySelector('.tname').textContent=t.name;
     li.onclick=e=>{const act=e.target.closest('[data-act]');if(act){e.stopPropagation();act.dataset.act==='fav'?toggleFav(t):deleteTrack(t);return}
-      if(editMode)return;playFrom(b,list,i,true)};ul.appendChild(li)})}
+      if(editMode)return;playFrom(b,list,i,true);openSheet()};ul.appendChild(li)})}
 $('bResume').onclick=()=>{const b=openBook;if(!b.tracks.length)return;const last=store.get('lp_lastIn_'+b.id,null);let i=b.tracks.findIndex(t=>t.id===last);if(i<0)i=0;tab='all';playFrom(b,b.tracks,i,true);openSheet()};
 $('bFirst').onclick=()=>{const b=openBook;if(!b.tracks.length)return;tab='all';store.set('lp_pos_'+b.tracks[0].id,0);playFrom(b,b.tracks,0,true);openSheet()};
-$('bookMenu').onclick=()=>{const b=openBook;dialog('<h3>教材の編集</h3><input type="text" id="dName" value="'+esc(b.name)+'" aria-label="教材の名前"><div class="btns"><button id="dNo">キャンセル</button><button class="ok" id="dSave">名前を保存</button></div><button class="wide" id="dReset">学習済みの印をすべて外す</button><button class="wide" id="dDel" style="color:var(--fav)">この教材を削除</button>',
+$('bookMenu').onclick=()=>{const b=openBook;dialog('<h3>教材の編集</h3><input type="text" id="dName" value="'+esc(b.name)+'" aria-label="教材の名前"><div class="btns"><button id="dNo">キャンセル</button><button class="ok" id="dSave">名前を保存</button></div><button class="wide" id="dSpeed">この教材の速さをすべて1.0倍に戻す</button><button class="wide" id="dReset">学習済みの印をすべて外す</button><button class="wide" id="dDel" style="color:var(--fav)">この教材を削除</button>',
   box=>{box.querySelector('#dNo').onclick=closeDialog;
     box.querySelector('#dSave').onclick=async()=>{const v=box.querySelector('#dName').value.trim();if(v){b.name=v;await DB.putBook(b)}closeDialog();renderBook();updNow()};
-    box.querySelector('#dReset').onclick=async()=>{b.tracks.forEach(t=>t.played=false);await DB.putTracks(b.tracks);closeDialog();renderBook();toast('学習済みの印を外しました')};
+    box.querySelector('#dSpeed').onclick=async()=>{b.tracks.forEach(t=>t.speed=null);await Promise.all(b.tracks.map(t=>DB.patch(t,['speed'])));if(cur&&cur.bookId===b.id)setSpeed(1,true);closeDialog();renderBook();toast('速さをすべて1.0倍に戻しました')};
+    box.querySelector('#dReset').onclick=async()=>{b.tracks.forEach(t=>t.played=false);await Promise.all(b.tracks.map(t=>DB.patch(t,['played'])));closeDialog();renderBook();toast('学習済みの印を外しました')};
     box.querySelector('#dDel').onclick=async()=>{closeDialog();if(!await confirmDlg('「'+b.name+'」を削除しますか？',b.tracks.length+'トラックがこの端末から削除されます。元に戻せません。','削除',true))return;
       if(cur&&cur.bookId===b.id)stopAll();await DB.delBook(b);books=books.filter(x=>x!==b);showLib();toast('「'+b.name+'」を削除しました')}})};
-function toggleFav(t){t.fav=!t.fav;renderBook();updNow();toast(t.fav?'お気に入りに追加しました':'お気に入りから外しました',null,null,1500);DB.putTrack(t)}
+function toggleFav(t){t.fav=!t.fav;renderBook();updNow();toast(t.fav?'お気に入りに追加しました':'お気に入りから外しました',null,null,1500);DB.patch(t,['fav'])}
 async function deleteTrack(t){const b=books.find(x=>x.id===t.bookId);if(!b)return;const pos=b.tracks.indexOf(t);
   if(cur&&cur.id===t.id)stopAll();await DB.delTrack(t.id);b.tracks.splice(pos,1);qRemove(t);renderBook();
   toast('「'+t.name+'」を削除しました','元に戻す',async()=>{await DB.putTrack(t);b.tracks.splice(Math.min(pos,b.tracks.length),0,t);b.tracks.sort((x,y)=>x.order-y.order);renderBook();renderLib()},6000)}
@@ -536,7 +554,8 @@ $('addToBook').onclick=()=>pick('files',openBook);
 function cancelTGap(){if(tGapTimer)clearInterval(tGapTimer);tGapTimer=null;pendingGo=null;setStatus()}
 function bookOf(t){return books.find(b=>b.id===t.bookId)}
 function playFrom(b,list,i,autoplay){queue=list.slice();qi=i;loadTrack(queue[qi],autoplay)}
-function loadTrack(t,autoplay){if(!t)return;savePos();cancelTGap();clearRep();skA=null;cur=t;segNow=-1;sentK=-1;if(sentTimer){clearTimeout(sentTimer);sentTimer=null}
+function loadTrack(t,autoplay){if(!t)return;if(spSaveT&&cur){clearTimeout(spSaveT);spSaveT=null;DB.patch(cur,['speed'])}
+  setSpeed(t.speed!=null?t.speed:1,true);savePos();cancelTGap();clearRep();skA=null;cur=t;segNow=-1;sentK=-1;if(sentTimer){clearTimeout(sentTimer);sentTimer=null}
   if(urlNow)URL.revokeObjectURL(urlNow);urlNow=URL.createObjectURL(t.blob);au.src=urlNow;
   store.set('lp_last',t.id);store.set('lp_lastIn_'+t.bookId,t.id);store.set('lp_queue',{book:t.bookId,ids:queue.map(x=>x.id)});
   au.onloadedmetadata=()=>{const p=store.get('lp_pos_'+t.id,0);if(p>3&&p<au.duration-3){au.currentTime=p;toast('前回の続き('+fmt(p)+')から再生します','最初から',()=>{au.currentTime=0;upd()},5000)}applySpeed();paintSkips();checkSkip();upd();renderScript();if(autoplay)tryPlay()};
@@ -546,6 +565,7 @@ function loadTrack(t,autoplay){if(!t)return;savePos();cancelTGap();clearRep();sk
       au.addEventListener('loadedmetadata',()=>{if(pos>0&&pos<au.duration)au.currentTime=pos;if(autoplay)tryPlay()},{once:true});return}
     toast('この音声を読み込めませんでした。ページを開き直すか、音声を入れ直してください',null,null,5000)};
   $('mini').classList.remove('hide');const b=bookOf(t);if(b){putCover($('miniCover'),b);putCover($('sCover'),b)}
+  paintSkips();renderScript();
   updNow();upd();setMedia();if(openBook)renderBook()}
 function stopAll(){au.pause();au.removeAttribute('src');au.load();cur=null;queue=[];qi=-1;$('mini').classList.add('hide');closeSheet()}
 function updNow(){if(!cur)return;const b=bookOf(cur)||{name:'',tracks:[]};const no=b.tracks.indexOf(cur)+1;
@@ -555,7 +575,7 @@ function updNow(){if(!cur)return;const b=bookOf(cur)||{name:'',tracks:[]};const 
   $('sFav').innerHTML=cur.fav?HEART_ON:HEART_OFF;$('sFav').classList.toggle('fav',!!cur.fav);
   $('prevT').disabled=false;$('nextT').disabled=qi>=queue.length-1&&mode()!=='all'}
 function tryPlay(){applySpeed();const p=au.play();if(p&&p.catch)p.catch(()=>{})}
-function toggle(){if(!cur)return;if(sentTimer){clearTimeout(sentTimer);sentTimer=null;setStatus();tryPlay();return}if(gapTimer){clearTimeout(gapTimer);gapTimer=null;setStatus();tryPlay();return}if(tGapTimer){const g=pendingGo;cancelTGap();g&&g();return}au.paused?tryPlay():au.pause()}
+function toggle(){if(!cur)return;if(sentTimer){clearTimeout(sentTimer);sentTimer=null;setStatus();tryPlay();return}if(gapTimer){clearTimeout(gapTimer);gapTimer=null;setStatus();if(A!=null&&B!=null&&(au.ended||au.currentTime>=B-0.1))au.currentTime=A;tryPlay();return}if(tGapTimer){const g=pendingGo;cancelTGap();g&&g();return}au.paused?tryPlay():au.pause()}
 function setPlayIcons(){const p=!au.paused;$('play').innerHTML=p?ICON_PAUSE:ICON_PLAY;$('miniPlay').innerHTML=p?ICON_PAUSE:ICON_PLAY;
   $('play').setAttribute('aria-label',p?'一時停止':'再生');$('miniPlay').setAttribute('aria-label',p?'一時停止':'再生');
   if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=p?'playing':'paused'}catch(e){}}
@@ -577,8 +597,11 @@ function prevTrack(){if(au.currentTime>3||qi<=0){au.currentTime=0;upd();return}q
 $('nextT').onclick=()=>{const was=!au.paused||!!tGapTimer;cancelTGap();if(qi>=queue.length-1&&mode()!=='all'){toast('最後のトラックです');return}nextTrack(was)};
 $('prevT').onclick=prevTrack;
 $('sFav').onclick=()=>{if(cur)toggleFav(cur)};
-async function markPlayed(t){if(t&&!t.played){t.played=true;await DB.putTrack(t);if(openBook)renderBook()}}
-au.onended=()=>{if(!cur)return;store.set('lp_pos_'+cur.id,0);markPlayed(cur);
+async function markPlayed(t){if(t&&!t.played){t.played=true;await DB.patch(t,['played']);if(openBook)renderBook()}}
+au.onended=()=>{if(!cur)return;markPlayed(cur);
+  if(A!=null&&B!=null){const g=gapSec();const back=()=>{gapTimer=null;setStatus();au.currentTime=A;tryPlay()};
+    if(g){setStatus('くり返しまで '+g+' 秒','gap');gapTimer=setTimeout(back,g*1000)}else back();return}
+  store.set('lp_pos_'+cur.id,0);
   const m=mode(),g=tGap();const go=()=>{cancelTGap();if(m==='one'){au.currentTime=0;tryPlay()}else nextTrack(true)};
   if(m==='next'&&qi>=queue.length-1){toast('最後のトラックまで再生しました');return}
   if(g>0){let left=g;pendingGo=go;const lab=m==='one'?'もう一度再生まで ':'次の音声まで ';setStatus(lab+left+' 秒(再生ボタンですぐ始まる)','gap');
@@ -624,9 +647,11 @@ PRESETS.forEach(p=>{const b=document.createElement('button');b.dataset.p=p;b.tex
 let speed=1;
 const sp=v=>(Math.round(v*100)%10===0?v.toFixed(1):v.toFixed(2))+'x';
 function applySpeed(){au.preservesPitch=true;au.webkitPreservesPitch=true;au.mozPreservesPitch=true;au.playbackRate=speed;au.defaultPlaybackRate=speed}
-function setSpeed(v){speed=Math.round(Math.min(3,Math.max(0.3,v))*100)/100;applySpeed();$('speed').value=speed;
+let spSaveT=null;
+function setSpeed(v,fromLoad){speed=Math.round(Math.min(3,Math.max(0.3,v))*100)/100;applySpeed();$('speed').value=speed;
   $('speedVal').textContent=sp(speed);$('spOne').disabled=speed===1;$('speedBig').textContent=sp(speed);const r=(Math.min(2,Math.max(.5,speed))-.5)/1.5;$('speed2').value=Math.min(2,Math.max(.5,speed));$('spFill').style.width=r*100+'%';
-  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.p===speed));store.set('lp_speed',speed)}
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.p===speed));store.set('lp_speed',speed);
+  if(!fromLoad&&cur){const t=cur;t.speed=speed;store.set('lp_bookspeed_'+t.bookId,speed);clearTimeout(spSaveT);spSaveT=setTimeout(()=>{DB.patch(t,['speed']);if(openBook)renderBook()},400)}}
 $('speed').oninput=e=>setSpeed(+e.target.value);
 $('sdown').onclick=()=>setSpeed(speed-0.05);$('sup').onclick=()=>setSpeed(speed+0.05);
 $('speed2').oninput=e=>setSpeed(+e.target.value);
@@ -656,7 +681,7 @@ au.volume=1;
 
 /* 区間リピート:1回目で開始、2回目で終わり、3回目で解除 */
 function abStep(){if(!cur)return;if(sentRep){clearRep();return}if(A==null){A=au.currentTime;B=null}else if(B==null){const t=au.currentTime;if(t<=A+0.3)A=Math.max(0,t-5);B=t;au.currentTime=A;tryPlay()}else{clearRep();return}showRep()}
-function clearRep(){A=B=null;sentRep=false;clearTimeout(gapTimer);gapTimer=null;showRep()}
+function clearRep(){A=B=null;sentRep=false;rangeSel=null;selWait=false;if(typeof paintSel==='function')paintSel();clearTimeout(gapTimer);gapTimer=null;showRep()}
 function paintRep(){const z=$('repzone'),d=au.duration;if(A!=null&&d){z.style.display='block';z.style.left=A/d*100+'%';z.style.width=B!=null?(B-A)/d*100+'%':'2px'}else z.style.display='none'}
 function showRep(){paintRep();$('abLbl').textContent=A==null?'A-B':B==null?'A-':'A-B';$('tAB').classList.toggle('rep',A!=null&&!sentRep);$('tSent').classList.toggle('rep',sentRep&&A!=null);if(!tGapTimer)setStatus()}
 $('tAB').onclick=abStep;
@@ -674,9 +699,9 @@ function skipStep(){if(!cur)return;const t=au.currentTime;
   if(skA==null){skA=t;paintSkips();setStatus();return}
   let a=skA,b=t;skA=null;if(b<a)[a,b]=[b,a];
   if(b-a<0.3){paintSkips();setStatus();toast('範囲が短すぎます。もう一度、始まりの位置から押してください');return}
-  cur.skips=skips().concat([[a,b]]).sort((x,y)=>x[0]-y[0]);DB.putTrack(cur);paintSkips();setStatus();
+  cur.skips=skips().concat([[a,b]]).sort((x,y)=>x[0]-y[0]);DB.patch(cur,['skips']);paintSkips();setStatus();
   toast(fmt1(a)+'〜'+fmt1(b)+' を、次から飛ばします')}
-function removeSkip(i){if(!cur||!cur.skips)return;cur.skips.splice(i,1);DB.putTrack(cur);paintSkips();toast('飛ばす設定を解除しました')}
+function removeSkip(i){if(!cur||!cur.skips)return;cur.skips.splice(i,1);DB.patch(cur,['skips']);paintSkips();toast('飛ばす設定を解除しました')}
 let skipAllow=null;/* バーや英文で自分から飛ばす部分に入ったときは、そこを聞けるようにする */
 function allowIfInSkip(){const t=au.currentTime;skipAllow=skips().find(([a,b])=>t>=a-0.05&&t<b)||null}
 function checkSkip(){if(!cur||skA!=null||!au.duration)return;const t=au.currentTime;
@@ -715,11 +740,11 @@ function renderScript(){paintScriptMode();if(!cur)return;ensureSentences(cur);co
     const sg=$('trModelSeg');
     MODELS.forEach(([id,l,n])=>{const b=document.createElement('button');b.innerHTML=l+'<br><small style="font-size:10.5px;color:var(--sub);font-weight:400">'+n+'</small>';b.style.height='44px';b.classList.toggle('on',trModel()===id);b.onclick=()=>{store.set('lp_trmodel',id);renderScript()};sg.appendChild(b)});
     $('trStart').onclick=()=>startTranscribe(cur);return}
-  $('scriptInfo').textContent='英文 '+tr.length+'文';
-  box.innerHTML='';tr.forEach((g,i)=>{const b=document.createElement('button');b.className='sl';b.dataset.i=i;
+  $('scriptInfo').textContent='英文 '+tr.length+'文(長押しで選んでくり返せます)';
+  box.innerHTML='';tr.forEach((g,i)=>{const b=document.createElement('div');b.className='sl';b.dataset.i=i;b.setAttribute('role','button');b.tabIndex=0;
     b.textContent=g.t;b.title=fmt(g.s);
-    b.onclick=()=>{clearSent();cancelTGap();if(A!=null&&B!=null){A=g.s;B=g.e;showRep()}au.currentTime=g.s;allowIfInSkip();upd();tryPlay();syncScript(true)};box.appendChild(b)});
-  syncScript(true)}
+    b.onclick=()=>{const sel=getSelection&&getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim())return;if(suppressClick){suppressClick=false;return}clearSent();cancelTGap();if(rangeSel){if(i<rangeSel.a||i>rangeSel.b)clearRep()}else if(A!=null&&B!=null){A=g.s;B=g.e;showRep()}au.currentTime=g.s;allowIfInSkip();upd();tryPlay();syncScript(true)};box.appendChild(b)});
+  paintSel();syncScript(true)}
 /* AIの細切れの結果を、ピリオド・?・! で終わる1文ごとに組み直す */
 const ABBR=/^(mr|mrs|ms|dr|prof|st|jr|sr|vs|etc|e\.g|i\.e|u\.s|u\.k|a\.m|p\.m|no|vol|fig|approx)\.$/i;
 function toSentences(raw){const words=[];
@@ -738,7 +763,7 @@ function toSentences(raw){const words=[];
   flush();
   for(let i=0;i<out.length-1;i++)out[i].e=Math.max(out[i].e,Math.min(out[i+1].s,out[i].e+0.6));
   return out}
-function ensureSentences(t){if(!t||!t.tr||!t.tr.length||t.trv===2)return;t.trRaw=t.tr;t.tr=toSentences(t.tr);t.trv=2;DB.putTrack(t)}
+function ensureSentences(t){if(!t||!t.tr||!t.tr.length||t.trv===2)return;t.trRaw=t.tr;t.tr=toSentences(t.tr);t.trv=2;DB.patch(t,['tr','trRaw','trv'])}
 function segAt(t){const tr=cur&&cur.tr;if(!tr)return-1;let k=-1;for(let i=0;i<tr.length;i++){if(tr[i].s<=t+0.05)k=i;else break}return k}
 function syncScript(force){if(!showScript||!cur||!cur.tr||!cur.tr.length)return;const k=segAt(au.currentTime||0);if(k===segNow&&!force)return;
   const box=$('script');const old=box.querySelector('.sl.now');if(old)old.classList.remove('now');segNow=k;if(k<0)return;
@@ -752,7 +777,38 @@ $('tSent').onclick=()=>{if(!cur)return;if(!cur.tr||!cur.tr.length){toast('「英
 $('scriptMenu').onclick=()=>{const t=cur;dialog('<h3>英文の設定</h3><p>うまく書き起こせていないときは、やり直すと改善することがあります。</p><button class="wide" id="trRedo">高精度でやり直す</button><button class="wide" id="trDel" style="color:var(--fav)">このトラックの英文を削除</button><button class="wide" id="trClose">閉じる</button>',
   box=>{box.querySelector('#trClose').onclick=closeDialog;
     box.querySelector('#trRedo').onclick=()=>{closeDialog();store.set('lp_trmodel',MODELS[1][0]);startTranscribe(t)};
-    box.querySelector('#trDel').onclick=()=>{t.tr=null;DB.putTrack(t);closeDialog();renderScript();toast('英文を削除しました')}})};
+    box.querySelector('#trDel').onclick=()=>{t.tr=null;t.trRaw=null;t.trv=0;DB.patch(t,['tr','trRaw','trv']);closeDialog();renderScript();toast('英文を削除しました')}})};
+
+/* 長押しで範囲選択:長押し→指を動かす、または終わりの文をタップ */
+let rangeSel=null,selStart=-1,selEnd=-1,selWait=false,suppressClick=false;const lp={timer:null,on:false,moved:false,x:0,y:0};
+function paintSel(a,b){const box=$('script');if(a==null&&rangeSel){a=rangeSel.a;b=rangeSel.b}
+  box.querySelectorAll('.sl.insel').forEach(x=>x.classList.remove('insel'));if(a==null||a<0)return;const lo=Math.min(a,b),hi=Math.max(a,b);
+  for(let i=lo;i<=hi;i++){const el=box.querySelector('.sl[data-i="'+i+'"]');if(el)el.classList.add('insel')}}
+function slIdx(el){const b=el&&el.closest&&el.closest('.sl');return b?+b.dataset.i:-1}
+function applyRange(i,j){const tr=cur&&cur.tr;if(!tr)return;const a=Math.min(i,j),b=Math.max(i,j);clearSent();cancelTGap();
+  A=tr[a].s;B=tr[b].e;sentRep=false;rangeSel={a,b};selWait=false;paintSel();au.currentTime=A;showRep();tryPlay();
+  toast((b-a+1)+'文をくり返します。「区間」を押すと止まります',null,null,2500)}
+/* 英文を選ぶと「選んだ部分をくり返す」を出す */
+let selRange=null;
+function offIn(el,node,off){try{const r=document.createRange();r.selectNodeContents(el);r.setEnd(node,off);return r.toString().length}catch(e){return 0}}
+function selToTimes(){const sel=getSelection&&getSelection();if(!sel||sel.isCollapsed||!String(sel).trim()||!cur||!cur.tr)return null;
+  const box=$('script');if(!box.contains(sel.anchorNode)||!box.contains(sel.focusNode))return null;
+  const pt=(node,off)=>{const el=(node.nodeType===1?node:node.parentElement).closest('.sl');if(!el)return null;const i=+el.dataset.i,g=cur.tr[i],len=Math.max(1,el.textContent.length);
+    const o=Math.min(len,offIn(el,node,off));return{i,t:g.s+(g.e-g.s)*o/len}};
+  let p=pt(sel.anchorNode,sel.anchorOffset),q=pt(sel.focusNode,sel.focusOffset);if(!p||!q)return null;
+  if(q.t<p.t)[p,q]=[q,p];
+  let a=p.t,b=q.t;if(b-a<0.6){a=cur.tr[p.i].s;b=cur.tr[q.i].e}
+  return{a:Math.max(0,a-0.15),b:b+0.15,i:p.i,j:q.i}}
+let selT=null;
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{const r=selToTimes();selRange=r;
+  const btn=$('selRepeat');if(btn)btn.classList.toggle('hide',!r)},120)});
+function repeatSelection(){const r=selRange||selToTimes();if(!r)return;clearSent();cancelTGap();
+  A=r.a;B=Math.min(r.b,au.duration||r.b);sentRep=false;rangeSel={a:r.i,b:r.j};paintSel();
+  try{getSelection().removeAllRanges()}catch(e){}selRange=null;$('selRepeat').classList.add('hide');
+  au.currentTime=A;showRep();tryPlay();toast('選んだ部分をくり返します。「区間」を押すと止まります',null,null,2500)}
+
+
+(()=>{const b=$('selRepeat');b.addEventListener('pointerdown',e=>{e.preventDefault();repeatSelection()});b.addEventListener('click',e=>e.preventDefault())})();
 
 /* 音声を16kHz・モノラルで読み込む(メモリ節約のため、最初から低いサンプリングで展開) */
 async function decode16k(blob){const AC=window.AudioContext||window.webkitAudioContext;let ac;
@@ -816,7 +872,7 @@ async function startTranscribe(t){if(!t||trJob)return;
   catch(e){clearTimeout(guard);fail(e.message);return}
   if(cancelled)return;clearInterval(timer);audio=null;trJob=null;
   if(!segs.length){fail('音声から英語を聞き取れませんでした');return}
-  t.trRaw=segs;t.tr=toSentences(segs);t.trv=2;await DB.putTrack(t);if(cur&&cur.id===t.id)renderScript();toast('「'+t.name+'」の英文ができました')}
+  t.trRaw=segs;t.tr=toSentences(segs);t.trv=2;await DB.patch(t,['tr','trRaw','trv']);if(cur&&cur.id===t.id)renderScript();toast('「'+t.name+'」の英文ができました')}
 
 /* ロック画面・イヤホン */
 function setMedia(){if(!('mediaSession' in navigator)||!cur)return;const b=bookOf(cur);
@@ -839,7 +895,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
   if(h){e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()}});
 
 /* 起動 */
-setSpeed(store.get('lp_speed',1));
+setSpeed(store.get('lp_speed',1),true);
 renderLib();
 (async()=>{const ok=await Promise.race([DB.open(),new Promise(r=>setTimeout(()=>r(false),4000))]);if(!ok&&!DB.db){renderLib();return}const bs=await DB.all('books'),ts=await DB.all('tracks');
   books=bs.sort((a,b)=>a.added-b.added).map(b=>({...b,tracks:ts.filter(t=>t.bookId===b.id).sort((x,y)=>x.order-y.order)}));

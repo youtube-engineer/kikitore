@@ -62,13 +62,15 @@ svg.i{width:24px;height:24px;fill:currentColor;display:block}
 .tabs button{padding:12px 0 10px;font-size:14.5px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}
 ul.tracks{list-style:none;margin:0 -16px;padding:0}
-ul.tracks li{display:grid;grid-template-columns:48px 1fr auto 48px;align-items:center;min-height:58px;padding-right:4px;border-bottom:1px solid var(--line);cursor:pointer}
+ul.tracks li{display:grid;grid-template-columns:48px 1fr auto auto 48px;align-items:center;min-height:58px;padding-right:4px;border-bottom:1px solid var(--line);cursor:pointer}
 ul.tracks li:active{background:var(--bg2)}
 .tno{text-align:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .tname{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li.cur .tname,li.cur .tno{color:var(--acc);font-weight:700}
-.chk{color:var(--acc);width:20px;height:20px}
-.chk svg.i{width:20px;height:20px}
+.tsp{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;margin-right:6px;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.chk2,.chk{color:var(--acc);width:20px;height:20px}
+.chk svg.i,.chk2 svg.i{width:20px;height:20px}
+.spc{display:flex;align-items:center}
 .ib{width:48px;height:48px;display:grid;place-items:center;color:#c4c4c6}
 .ib.fav{color:var(--fav)}
 .ib svg.i{width:22px;height:22px}
@@ -328,9 +330,9 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
 <div class="sheetbg hide" id="setSheet"><div class="bs">
   <div class="grab"></div><h3>再生の設定</h3>
   <div class="setrow"><div class="lab">「もう一度」で戻る秒数</div><div class="seg" id="segBack"></div></div>
-  <div class="setrow"><div class="lab">トラックの間をあける<small>次のトラックが始まるまで待ちます。単語の暗記や音読に</small></div><div class="seg" id="segTGap"></div></div>
-  <div class="setrow"><div class="lab">英文の1文ごとに止める<small>英文を作ったトラックで、文の終わりごとに止まります。リピーティング・シャドーイングの練習に</small></div><div class="seg" id="segSGap"></div></div>
-  <div class="setrow"><div class="lab">区間リピートの間をあける<small>「区間」や「今の文をくり返す」のとき、くり返す前に止まります</small></div><div class="seg" id="segGap"></div></div>
+  <div class="setrow"><div class="lab">① 1文ごとの休み<small>英文の1文が終わるたびに止まって、次の文まで待ちます(英文を作った音声のみ)</small></div><div class="seg" id="segSGap"></div></div>
+  <div class="setrow"><div class="lab">② くり返す前の休み<small>「1文リピート」「区間」で、同じところをもう一度流す前に待ちます</small></div><div class="seg" id="segGap"></div></div>
+  <div class="setrow"><div class="lab">③ 音声の終わりの休み<small>音声を最後まで聞いたあと、次の音声や「1曲リピート」が始まるまで待ちます</small></div><div class="seg" id="segTGap"></div></div>
   <div class="setrow kbonly"><div class="lab">キーボード</div><div class="keys">
     <div><kbd>Space</kbd> 再生と一時停止、<kbd>R</kbd> もう一度</div>
     <div><kbd>←</kbd><kbd>→</kbd> 5秒、<kbd>J</kbd><kbd>L</kbd> 10秒</div>
@@ -382,8 +384,8 @@ const DB={db:null,
   all(name){return new Promise(res=>{if(!DB.db)return res([]);try{const r=DB.db.transaction(name,'readonly').objectStore(name).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])}catch(e){res([])}})},
   run(names,fn){return new Promise(res=>{if(!DB.db)return res(false);try{const t=DB.db.transaction(names,'readwrite');fn(t);t.oncomplete=()=>res(true);t.onerror=t.onabort=e=>{e&&e.preventDefault&&e.preventDefault();res(false)}}catch(e){res(false)}})},
   putBook(b){return DB.run(['books'],t=>t.objectStore('books').put({id:b.id,name:b.name,added:b.added,color:b.color}))},
-  putTrack(x){return DB.run(['tracks'],t=>t.objectStore('tracks').put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0}))},
-  putTracks(arr){return DB.run(['tracks'],t=>{const s=t.objectStore('tracks');arr.forEach(x=>s.put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0}))})},
+  putTrack(x){return DB.run(['tracks'],t=>t.objectStore('tracks').put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0,speed:x.speed||null}))},
+  putTracks(arr){return DB.run(['tracks'],t=>{const s=t.objectStore('tracks');arr.forEach(x=>s.put({id:x.id,bookId:x.bookId,name:x.name,file:x.file,size:x.size,order:x.order,blob:x.blob,fav:!!x.fav,played:!!x.played,skips:x.skips||[],tr:x.tr||null,trRaw:x.trRaw||null,trv:x.trv||0,speed:x.speed||null}))})},
   delTrack(id){return DB.run(['tracks'],t=>t.objectStore('tracks').delete(id))},
   delBook(b){return DB.run(['books','tracks'],t=>{t.objectStore('books').delete(b.id);b.tracks.forEach(x=>t.objectStore('tracks').delete(x.id))})}};
 
@@ -512,7 +514,7 @@ function renderBook(){const b=openBook;if(!b)return;const st=bookStats(b);
   const list=tabList(b);const ul=$('tracks');ul.innerHTML='';
   if(!list.length){ul.innerHTML='<li class="empty">'+(tab==='fav'?'ハートを付けたトラックがここに表示されます':tab==='todo'?'すべてのトラックを学習しました':'トラックがありません')+'</li>';return}
   list.forEach((t,i)=>{const li=document.createElement('li');const isCur=cur&&cur.id===t.id;if(isCur)li.className='cur';
-    li.innerHTML='<span class="tno">'+(b.tracks.indexOf(t)+1)+'</span><span class="tname"></span><span class="chk">'+(t.played?CHECK:'')+'</span>'+
+    li.innerHTML='<span class="tno">'+(b.tracks.indexOf(t)+1)+'</span><span class="tname"></span><span class="spc">'+(t.speed!=null&&t.speed!==1?'<span class="tsp">'+sp(t.speed)+'</span>':'')+'</span><span class="chk2">'+(t.played?CHECK:'')+'</span>'+
       (editMode?'<button class="ib del" data-act="del">削除</button>':'<button class="ib'+(t.fav?' fav':'')+'" data-act="fav" aria-label="お気に入り">'+(t.fav?HEART_ON:HEART_OFF)+'</button>');
     li.querySelector('.tname').textContent=t.name;
     li.onclick=e=>{const act=e.target.closest('[data-act]');if(act){e.stopPropagation();act.dataset.act==='fav'?toggleFav(t):deleteTrack(t);return}
@@ -536,7 +538,8 @@ $('addToBook').onclick=()=>pick('files',openBook);
 function cancelTGap(){if(tGapTimer)clearInterval(tGapTimer);tGapTimer=null;pendingGo=null;setStatus()}
 function bookOf(t){return books.find(b=>b.id===t.bookId)}
 function playFrom(b,list,i,autoplay){queue=list.slice();qi=i;loadTrack(queue[qi],autoplay)}
-function loadTrack(t,autoplay){if(!t)return;savePos();cancelTGap();clearRep();skA=null;cur=t;segNow=-1;sentK=-1;if(sentTimer){clearTimeout(sentTimer);sentTimer=null}
+function loadTrack(t,autoplay){if(!t)return;clearTimeout(spSaveT);if(cur&&cur!==t&&cur.speed!=null)DB.putTrack(cur);
+  setSpeed(t.speed!=null?t.speed:store.get('lp_bookspeed_'+t.bookId,1),true);savePos();cancelTGap();clearRep();skA=null;cur=t;segNow=-1;sentK=-1;if(sentTimer){clearTimeout(sentTimer);sentTimer=null}
   if(urlNow)URL.revokeObjectURL(urlNow);urlNow=URL.createObjectURL(t.blob);au.src=urlNow;
   store.set('lp_last',t.id);store.set('lp_lastIn_'+t.bookId,t.id);store.set('lp_queue',{book:t.bookId,ids:queue.map(x=>x.id)});
   au.onloadedmetadata=()=>{const p=store.get('lp_pos_'+t.id,0);if(p>3&&p<au.duration-3){au.currentTime=p;toast('前回の続き('+fmt(p)+')から再生します','最初から',()=>{au.currentTime=0;upd()},5000)}applySpeed();paintSkips();checkSkip();upd();renderScript();if(autoplay)tryPlay()};
@@ -555,7 +558,7 @@ function updNow(){if(!cur)return;const b=bookOf(cur)||{name:'',tracks:[]};const 
   $('sFav').innerHTML=cur.fav?HEART_ON:HEART_OFF;$('sFav').classList.toggle('fav',!!cur.fav);
   $('prevT').disabled=false;$('nextT').disabled=qi>=queue.length-1&&mode()!=='all'}
 function tryPlay(){applySpeed();const p=au.play();if(p&&p.catch)p.catch(()=>{})}
-function toggle(){if(!cur)return;if(sentTimer){clearTimeout(sentTimer);sentTimer=null;setStatus();tryPlay();return}if(gapTimer){clearTimeout(gapTimer);gapTimer=null;setStatus();tryPlay();return}if(tGapTimer){const g=pendingGo;cancelTGap();g&&g();return}au.paused?tryPlay():au.pause()}
+function toggle(){if(!cur)return;if(sentTimer){clearTimeout(sentTimer);sentTimer=null;setStatus();tryPlay();return}if(gapTimer){clearTimeout(gapTimer);gapTimer=null;setStatus();if(A!=null&&B!=null&&(au.ended||au.currentTime>=B-0.1))au.currentTime=A;tryPlay();return}if(tGapTimer){const g=pendingGo;cancelTGap();g&&g();return}au.paused?tryPlay():au.pause()}
 function setPlayIcons(){const p=!au.paused;$('play').innerHTML=p?ICON_PAUSE:ICON_PLAY;$('miniPlay').innerHTML=p?ICON_PAUSE:ICON_PLAY;
   $('play').setAttribute('aria-label',p?'一時停止':'再生');$('miniPlay').setAttribute('aria-label',p?'一時停止':'再生');
   if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=p?'playing':'paused'}catch(e){}}
@@ -578,7 +581,10 @@ $('nextT').onclick=()=>{const was=!au.paused||!!tGapTimer;cancelTGap();if(qi>=qu
 $('prevT').onclick=prevTrack;
 $('sFav').onclick=()=>{if(cur)toggleFav(cur)};
 async function markPlayed(t){if(t&&!t.played){t.played=true;await DB.putTrack(t);if(openBook)renderBook()}}
-au.onended=()=>{if(!cur)return;store.set('lp_pos_'+cur.id,0);markPlayed(cur);
+au.onended=()=>{if(!cur)return;markPlayed(cur);
+  if(A!=null&&B!=null){const g=gapSec();const back=()=>{gapTimer=null;setStatus();au.currentTime=A;tryPlay()};
+    if(g){setStatus('くり返しまで '+g+' 秒','gap');gapTimer=setTimeout(back,g*1000)}else back();return}
+  store.set('lp_pos_'+cur.id,0);
   const m=mode(),g=tGap();const go=()=>{cancelTGap();if(m==='one'){au.currentTime=0;tryPlay()}else nextTrack(true)};
   if(m==='next'&&qi>=queue.length-1){toast('最後のトラックまで再生しました');return}
   if(g>0){let left=g;pendingGo=go;const lab=m==='one'?'もう一度再生まで ':'次の音声まで ';setStatus(lab+left+' 秒(再生ボタンですぐ始まる)','gap');
@@ -624,9 +630,11 @@ PRESETS.forEach(p=>{const b=document.createElement('button');b.dataset.p=p;b.tex
 let speed=1;
 const sp=v=>(Math.round(v*100)%10===0?v.toFixed(1):v.toFixed(2))+'x';
 function applySpeed(){au.preservesPitch=true;au.webkitPreservesPitch=true;au.mozPreservesPitch=true;au.playbackRate=speed;au.defaultPlaybackRate=speed}
-function setSpeed(v){speed=Math.round(Math.min(3,Math.max(0.3,v))*100)/100;applySpeed();$('speed').value=speed;
+let spSaveT=null;
+function setSpeed(v,fromLoad){speed=Math.round(Math.min(3,Math.max(0.3,v))*100)/100;applySpeed();$('speed').value=speed;
   $('speedVal').textContent=sp(speed);$('spOne').disabled=speed===1;$('speedBig').textContent=sp(speed);const r=(Math.min(2,Math.max(.5,speed))-.5)/1.5;$('speed2').value=Math.min(2,Math.max(.5,speed));$('spFill').style.width=r*100+'%';
-  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.p===speed));store.set('lp_speed',speed)}
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.p===speed));store.set('lp_speed',speed);
+  if(!fromLoad&&cur){const t=cur;t.speed=speed;store.set('lp_bookspeed_'+t.bookId,speed);clearTimeout(spSaveT);spSaveT=setTimeout(()=>{DB.putTrack(t);if(openBook)renderBook()},500)}}
 $('speed').oninput=e=>setSpeed(+e.target.value);
 $('sdown').onclick=()=>setSpeed(speed-0.05);$('sup').onclick=()=>setSpeed(speed+0.05);
 $('speed2').oninput=e=>setSpeed(+e.target.value);
@@ -839,7 +847,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
   if(h){e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()}});
 
 /* 起動 */
-setSpeed(store.get('lp_speed',1));
+setSpeed(store.get('lp_speed',1),true);
 renderLib();
 (async()=>{const ok=await Promise.race([DB.open(),new Promise(r=>setTimeout(()=>r(false),4000))]);if(!ok&&!DB.db){renderLib();return}const bs=await DB.all('books'),ts=await DB.all('tracks');
   books=bs.sort((a,b)=>a.added-b.added).map(b=>({...b,tracks:ts.filter(t=>t.bookId===b.id).sort((x,y)=>x.order-y.order)}));

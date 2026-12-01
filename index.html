@@ -179,6 +179,7 @@ li.empty{display:block;text-align:center;color:var(--sub);font-size:14px;padding
 .script{flex:1 1 0;min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0}
 .sl{display:block;width:100%;text-align:left;padding:10px 12px;margin:2px 0;border-radius:10px;font-size:17px;line-height:1.65;color:var(--sub);letter-spacing:.005em}
 .sl{-webkit-user-select:text;user-select:text;cursor:pointer}
+.shead2 .selbtn2{background:var(--acc);color:var(--bg);border-radius:8px;padding:3px 9px;font-weight:700}
 .selbtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:var(--acc);color:var(--bg);border-radius:22px;padding:11px 18px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .sl.insel{box-shadow:inset 3px 0 0 var(--ink);background:var(--bg2)}
 .sl.insel.now{background:var(--acc-soft)}
@@ -261,7 +262,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
         <div class="storbar"><i id="storUsed"></i></div>
         <p class="usage" id="usage" style="margin-top:8px"></p>
       </div>
-      <p class="usage" style="margin-top:6px">版 2026.12.01-e</p>
+      <p class="usage" style="margin-top:6px">版 2026.12.01-f</p>
       <button id="folderBtn" class="hide" data-add="folder"></button>
     </div>
   </section>
@@ -301,7 +302,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
   </div>
   <div class="pc" id="sCover"></div>
   <div class="scriptv hide" id="scriptView">
-    <div class="shead2"><span id="scriptInfo">英文</span><span class="acts"><button id="scriptMenu">その他</button></span></div>
+    <div class="shead2"><span id="scriptInfo">英文</span><span class="acts"><button id="rangeBtn">範囲をくり返す</button><button id="scriptMenu">その他</button></span></div>
     <div class="script" id="script"></div>
     <button id="selRepeat" class="selbtn hide">選んだ部分をくり返す</button>
   </div>
@@ -347,7 +348,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
 
 <!-- 設定シート -->
 <div class="sheetbg hide" id="setSheet"><div class="bs">
-  <div class="grab"></div><h3>再生の設定</h3><p style="text-align:center;font-size:12px;color:var(--sub);margin:-8px 0 8px">版 2026.12.01-e</p>
+  <div class="grab"></div><h3>再生の設定</h3><p style="text-align:center;font-size:12px;color:var(--sub);margin:-8px 0 8px">版 2026.12.01-f</p>
   <div class="setrow"><div class="lab">「もう一度」で戻る秒数</div><div class="seg" id="segBack"></div></div>
   <div class="setrow"><div class="lab">① 1文ごとの休み<small>英文の1文が終わるたびに止まって、次の文まで待ちます(英文を作った音声のみ)</small></div><div class="seg" id="segSGap"></div></div>
   <div class="setrow"><div class="lab">② くり返す前の休み<small>「1文リピート」「区間」で、同じところをもう一度流す前に待ちます</small></div><div class="seg" id="segGap"></div></div>
@@ -573,7 +574,7 @@ $('addToBook').onclick=()=>pick('files',openBook);
 function cancelTGap(){if(tGapTimer)clearInterval(tGapTimer);tGapTimer=null;pendingGo=null;setStatus()}
 function bookOf(t){return books.find(b=>b.id===t.bookId)}
 function playFrom(b,list,i,autoplay){queue=list.slice();qi=i;loadTrack(queue[qi],autoplay)}
-function loadTrack(t,autoplay){if(!t)return;if(spSaveT&&cur){clearTimeout(spSaveT);spSaveT=null;DB.patch(cur,['speed'])}
+function loadTrack(t,autoplay){if(!t)return;if(typeof setPick==='function'&&pickMode)setPick(0);if(spSaveT&&cur){clearTimeout(spSaveT);spSaveT=null;DB.patch(cur,['speed'])}
   setSpeed(t.speed!=null?t.speed:1,true);savePos();cancelTGap();clearRep();skA=null;cur=t;segNow=-1;sentK=-1;if(sentTimer){clearTimeout(sentTimer);sentTimer=null}
   if(urlNow)URL.revokeObjectURL(urlNow);urlNow=URL.createObjectURL(t.blob);au.src=urlNow;
   store.set('lp_last',t.id);store.set('lp_lastIn_'+t.bookId,t.id);store.set('lp_queue',{book:t.bookId,ids:queue.map(x=>x.id)});
@@ -752,17 +753,17 @@ $('tScript').onclick=()=>{showScript=!showScript;store.set('lp_script',showScrip
 $('script').addEventListener('touchmove',()=>userScrollAt=Date.now(),{passive:true});
 $('script').addEventListener('wheel',()=>userScrollAt=Date.now(),{passive:true});
 function renderScript(){paintScriptMode();if(!cur)return;ensureSentences(cur);const box=$('script');segNow=-1;
-  const tr=cur.tr;$('scriptMenu').classList.toggle('hide',!tr||!tr.length);
+  const tr=cur.tr;$('scriptMenu').classList.toggle('hide',!tr||!tr.length);$('rangeBtn').classList.toggle('hide',!tr||!tr.length);
   if(trJob&&trJob.id===cur.id){box.innerHTML=trJob.html();$('scriptInfo').textContent='文字起こし中';return}
   if(!tr||!tr.length){$('scriptInfo').textContent='英文';
     box.innerHTML='<div class="trbox"><h3>このトラックの英文を作る</h3><p>音声から英文を自動で書き起こします。再生に合わせて、今話している文に色が付きます。音声はこの端末の中だけで処理されます。</p><div class="seg trmodel" id="trModelSeg"></div><button class="btn" id="trStart">文字起こしを始める</button><p style="font-size:12px;margin:0">初回だけAIのダウンロードが必要です。画面を開いたままお待ちください。</p></div>';
     const sg=$('trModelSeg');
     MODELS.forEach(([id,l,n])=>{const b=document.createElement('button');b.innerHTML=l+'<br><small style="font-size:10.5px;color:var(--sub);font-weight:400">'+n+'</small>';b.style.height='44px';b.classList.toggle('on',trModel()===id);b.onclick=()=>{store.set('lp_trmodel',id);renderScript()};sg.appendChild(b)});
     $('trStart').onclick=()=>startTranscribe(cur);return}
-  $('scriptInfo').textContent='英文 '+tr.length+'文(長押しで選んでくり返せます)';
+  $('scriptInfo').textContent='英文 '+tr.length+'文';$('rangeBtn').classList.remove('hide');
   box.innerHTML='';tr.forEach((g,i)=>{const b=document.createElement('div');b.className='sl';b.dataset.i=i;b.setAttribute('role','button');b.tabIndex=0;
     b.textContent=g.t;b.title=fmt(g.s);
-    b.onclick=()=>{const sel=getSelection&&getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim())return;if(suppressClick){suppressClick=false;return}clearSent();cancelTGap();if(rangeSel){if(i<rangeSel.a||i>rangeSel.b)clearRep()}else if(A!=null&&B!=null){A=g.s;B=g.e;showRep()}au.currentTime=g.s;allowIfInSkip();upd();tryPlay();syncScript(true)};box.appendChild(b)});
+    b.onclick=()=>{if(pickMode){pickTap(i);return}const sel=getSelection&&getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim())return;if(suppressClick){suppressClick=false;return}clearSent();cancelTGap();if(rangeSel){if(i<rangeSel.a||i>rangeSel.b)clearRep()}else if(A!=null&&B!=null){A=g.s;B=g.e;showRep()}au.currentTime=g.s;allowIfInSkip();upd();tryPlay();syncScript(true)};box.appendChild(b)});
   paintSel();syncScript(true)}
 /* AIの細切れの結果を、ピリオド・?・! で終わる1文ごとに組み直す */
 const ABBR=/^(mr|mrs|ms|dr|prof|st|jr|sr|vs|etc|e\.g|i\.e|u\.s|u\.k|a\.m|p\.m|no|vol|fig|approx)\.$/i;
@@ -807,6 +808,14 @@ function slIdx(el){const b=el&&el.closest&&el.closest('.sl');return b?+b.dataset
 function applyRange(i,j){const tr=cur&&cur.tr;if(!tr)return;const a=Math.min(i,j),b=Math.max(i,j);clearSent();cancelTGap();
   A=tr[a].s;B=tr[b].e;sentRep=false;rangeSel={a,b};selWait=false;paintSel();au.currentTime=A;showRep();tryPlay();
   toast((b-a+1)+'文をくり返します。「区間」を押すと止まります',null,null,2500)}
+/* 「範囲をくり返す」:始めの文→終わりの文をタップ */
+let pickMode=0,pickStart=-1;
+function setPick(m){pickMode=m;const b=$('rangeBtn');b.textContent=m?'選ぶのをやめる':'範囲をくり返す';b.classList.toggle('selbtn2',!!m);
+  if(m===1){paintSel(-1);setStatus('くり返したい範囲の、始めの文をタップしてください','rep')}
+  else if(m===2)setStatus('終わりの文をタップしてください(同じ文なら、その1文だけ)','rep');else setStatus()}
+function pickTap(i){if(pickMode===1){pickStart=i;paintSel(i,i);setPick(2)}else if(pickMode===2){const a=pickStart;setPick(0);applyRange(a,i)}}
+$('rangeBtn').onclick=()=>{if(pickMode){setPick(0);paintSel();return}if(!cur||!cur.tr||!cur.tr.length)return;setPick(1)};
+
 /* 英文を選ぶと「選んだ部分をくり返す」を出す */
 let selRange=null;
 function offIn(el,node,off){try{const r=document.createRange();r.selectNodeContents(el);r.setEnd(node,off);return r.toString().length}catch(e){return 0}}
@@ -827,7 +836,7 @@ function repeatSelection(){const r=selRange||selToTimes();if(!r)return;clearSent
   au.currentTime=A;showRep();tryPlay();toast('選んだ部分をくり返します。「区間」を押すと止まります',null,null,2500)}
 
 
-(()=>{const b=$('selRepeat');b.addEventListener('pointerdown',e=>{e.preventDefault();repeatSelection()});b.addEventListener('click',e=>e.preventDefault())})();
+(()=>{const b=$('selRepeat');let done=0;const go=e=>{e.preventDefault();if(Date.now()-done<500)return;done=Date.now();repeatSelection()};b.addEventListener('touchstart',go,{passive:false});b.addEventListener('pointerdown',go);b.addEventListener('click',e=>e.preventDefault())})();
 
 /* 音声を16kHz・モノラルで読み込む(メモリ節約のため、最初から低いサンプリングで展開) */
 async function decode16k(blob){const AC=window.AudioContext||window.webkitAudioContext;let ac;

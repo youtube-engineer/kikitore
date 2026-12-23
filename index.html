@@ -262,7 +262,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
         <div class="storbar"><i id="storUsed"></i></div>
         <p class="usage" id="usage" style="margin-top:8px"></p>
       </div>
-      <p class="usage" style="margin-top:6px">版 2026.12.01-f</p>
+      <p class="usage" style="margin-top:6px">版 2026.12.23-a</p>
       <button id="folderBtn" class="hide" data-add="folder"></button>
     </div>
   </section>
@@ -348,7 +348,7 @@ kbd{font:12px inherit;border:1px solid var(--line);border-bottom-width:2px;borde
 
 <!-- 設定シート -->
 <div class="sheetbg hide" id="setSheet"><div class="bs">
-  <div class="grab"></div><h3>再生の設定</h3><p style="text-align:center;font-size:12px;color:var(--sub);margin:-8px 0 8px">版 2026.12.01-f</p>
+  <div class="grab"></div><h3>再生の設定</h3><p style="text-align:center;font-size:12px;color:var(--sub);margin:-8px 0 8px">版 2026.12.23-a</p>
   <div class="setrow"><div class="lab">「もう一度」で戻る秒数</div><div class="seg" id="segBack"></div></div>
   <div class="setrow"><div class="lab">① 1文ごとの休み<small>英文の1文が終わるたびに止まって、次の文まで待ちます(英文を作った音声のみ)</small></div><div class="seg" id="segSGap"></div></div>
   <div class="setrow"><div class="lab">② くり返す前の休み<small>「1文リピート」「区間」で、同じところをもう一度流す前に待ちます</small></div><div class="seg" id="segGap"></div></div>
@@ -587,15 +587,36 @@ function loadTrack(t,autoplay){if(!t)return;if(typeof setPick==='function'&&pick
   $('mini').classList.remove('hide');const b=bookOf(t);if(b){putCover($('miniCover'),b);putCover($('sCover'),b)}
   paintSkips();renderScript();
   updNow();upd();setMedia();if(openBook)renderBook()}
-function stopAll(){au.pause();au.removeAttribute('src');au.load();cur=null;queue=[];qi=-1;$('mini').classList.add('hide');closeSheet()}
+function stopAll(){wantPlay=false;au.pause();au.removeAttribute('src');au.load();cur=null;queue=[];qi=-1;$('mini').classList.add('hide');closeSheet()}
 function updNow(){if(!cur)return;const b=bookOf(cur)||{name:'',tracks:[]};const no=b.tracks.indexOf(cur)+1;
   $('miniT1').textContent=cur.name;$('miniT2').textContent=b.name;
   $('sBook').textContent=b.name;$('sTitle').textContent=cur.name;
   $('sNo').textContent=(queue.length!==b.tracks.length?'お気に入り・未学習から ':'')+'トラック '+no+' / '+b.tracks.length;
   $('sFav').innerHTML=cur.fav?HEART_ON:HEART_OFF;$('sFav').classList.toggle('fav',!!cur.fav);
   $('prevT').disabled=false;$('nextT').disabled=qi>=queue.length-1&&mode()!=='all'}
-function tryPlay(){applySpeed();const p=au.play();if(p&&p.catch)p.catch(()=>{})}
-function toggle(){if(!cur)return;if(sentTimer){clearTimeout(sentTimer);sentTimer=null;setStatus();tryPlay();return}if(gapTimer){clearTimeout(gapTimer);gapTimer=null;setStatus();if(A!=null&&B!=null&&(au.ended||au.currentTime>=B-0.1))au.currentTime=A;tryPlay();return}if(tGapTimer){const g=pendingGo;cancelTGap();g&&g();return}au.paused?tryPlay():au.pause()}
+let wantPlay=false,lastGoodT=0,lastGoodAt=0,lastMove=Date.now(),recovering=false,recoverHist=[];
+function tryPlay(){applySpeed();wantPlay=true;lastMove=Date.now();const p=au.play();
+  if(p&&p.catch)p.catch(err=>{const n=err&&err.name;if(n==='NotAllowedError'){wantPlay=false;setPlayIcons();setStatus('再生ボタンを押してください','gap')}else if(n!=='AbortError')recover('play')})}
+/* 音声が止まった・読めなくなったときに、読み込み直して続きから再生する */
+async function recover(reason){if(!cur||recovering)return;const t=cur,now=Date.now();recoverHist=recoverHist.filter(x=>now-x<20000);
+  if(recoverHist.length>=3){wantPlay=false;recoverHist=[];try{au.pause()}catch(e){}cancelTGap();setStatus();toast('音声がうまく再生できませんでした。再生ボタンをもう一度押してください',null,null,5000);return}
+  recoverHist.push(now);recovering=true;cancelTGap();
+  let pos=reason==='early-end'?lastGoodT:au.currentTime;if(!isFinite(pos)||pos<=0)pos=lastGoodT||store.get('lp_pos_'+t.id,0);
+  const rec=await DB.get('tracks',t.id);if(cur!==t){recovering=false;return}if(rec&&rec.blob)t.blob=rec.blob;
+  if(urlNow)URL.revokeObjectURL(urlNow);urlNow=URL.createObjectURL(t.blob);
+  au.onloadedmetadata=()=>{if(pos>0&&pos<au.duration-0.3)au.currentTime=pos;applySpeed();paintSkips();upd();recovering=false;lastMove=Date.now();
+    if(wantPlay){const p=au.play();if(p&&p.catch)p.catch(()=>{})}};
+  au.src=urlNow;au.load();setTimeout(()=>{if(recovering&&cur===t)recovering=false},8000)}
+function waiting(){return !!(gapTimer||sentTimer||tGapTimer)}
+setInterval(()=>{if(!cur||recovering||seeking||waiting()||!wantPlay||document.hidden&&au.paused){lastMove=Date.now();return}
+  if(!au.paused&&Math.abs(au.currentTime-lastGoodT)>0.01){lastMove=Date.now();return}
+  if(au.ended){lastMove=Date.now();return}
+  if(Date.now()-lastMove>3500){lastMove=Date.now();recover('stall')}},700);
+au.addEventListener('timeupdate',()=>{if(!seeking&&isFinite(au.currentTime)){if(Math.abs(au.currentTime-lastGoodT)>0.01)lastMove=Date.now();lastGoodT=au.currentTime;lastGoodAt=Date.now()}});
+/* 速さを変えたあとに巻き戻すと、iPhoneで速さが戻ってしまうことがあるので、毎回かけ直す */
+au.addEventListener('seeked',()=>{if(Math.abs(au.playbackRate-speed)>0.001)applySpeed();if(wantPlay&&au.paused&&!waiting()&&!au.ended){const p=au.play();if(p&&p.catch)p.catch(()=>{})}});
+au.addEventListener('ratechange',()=>{if(!au.paused&&Math.abs(au.playbackRate-speed)>0.001)au.playbackRate=speed});
+function toggle(){if(!cur)return;if(sentTimer){clearTimeout(sentTimer);sentTimer=null;setStatus();tryPlay();return}if(gapTimer){clearTimeout(gapTimer);gapTimer=null;setStatus();if(A!=null&&B!=null&&(au.ended||au.currentTime>=B-0.1))au.currentTime=A;tryPlay();return}if(tGapTimer){const g=pendingGo;cancelTGap();g&&g();return}if(au.paused)tryPlay();else{wantPlay=false;au.pause()}}
 function setPlayIcons(){const p=!au.paused;$('play').innerHTML=p?ICON_PAUSE:ICON_PLAY;$('miniPlay').innerHTML=p?ICON_PAUSE:ICON_PLAY;
   $('play').setAttribute('aria-label',p?'一時停止':'再生');$('miniPlay').setAttribute('aria-label',p?'一時停止':'再生');
   if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=p?'playing':'paused'}catch(e){}}
@@ -618,12 +639,14 @@ $('nextT').onclick=()=>{const was=!au.paused||!!tGapTimer;cancelTGap();if(qi>=qu
 $('prevT').onclick=prevTrack;
 $('sFav').onclick=()=>{if(cur)toggleFav(cur)};
 async function markPlayed(t){if(t&&!t.played){t.played=true;await DB.patch(t,['played']);if(openBook)renderBook()}}
-au.onended=()=>{if(!cur)return;markPlayed(cur);
+au.onended=()=>{if(!cur)return;
+  const d=au.duration;if(isFinite(d)&&d>3&&!recovering&&(au.currentTime<d-1.5||(Date.now()-lastGoodAt<1500&&lastGoodT<d-2.5))){recover('early-end');return}
+  markPlayed(cur);
   if(A!=null&&B!=null){const g=gapSec();const back=()=>{gapTimer=null;setStatus();au.currentTime=A;tryPlay()};
     if(g){setStatus('くり返しまで '+g+' 秒','gap');gapTimer=setTimeout(back,g*1000)}else back();return}
   store.set('lp_pos_'+cur.id,0);
   const m=mode(),g=tGap();const go=()=>{cancelTGap();if(m==='one'){au.currentTime=0;tryPlay()}else nextTrack(true)};
-  if(m==='next'&&qi>=queue.length-1){toast('最後のトラックまで再生しました');return}
+  if(m==='next'&&qi>=queue.length-1){wantPlay=false;toast('最後のトラックまで再生しました');return}
   if(g>0){let left=g;pendingGo=go;const lab=m==='one'?'もう一度再生まで ':'次の音声まで ';setStatus(lab+left+' 秒(再生ボタンですぐ始まる)','gap');
     tGapTimer=setInterval(()=>{left--;if(left<=0)go();else setStatus(lab+left+' 秒(再生ボタンですぐ始まる)','gap')},1000)}
   else go()};
@@ -906,7 +929,7 @@ async function startTranscribe(t){if(!t||trJob)return;
 function setMedia(){if(!('mediaSession' in navigator)||!cur)return;const b=bookOf(cur);
   try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.name,artist:b?b.name:'',album:'リスニングプレーヤー'})}catch(e){}}
 if('mediaSession' in navigator){const ms=navigator.mediaSession;const H=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
-  H('play',()=>tryPlay());H('pause',()=>au.pause());H('previoustrack',prevTrack);H('nexttrack',()=>$('nextT').click());
+  H('play',()=>tryPlay());H('pause',()=>{wantPlay=false;au.pause()});H('previoustrack',prevTrack);H('nexttrack',()=>$('nextT').click());
   H('seekbackward',d=>skip(-((d&&d.seekOffset)||backSec())));H('seekforward',d=>skip((d&&d.seekOffset)||5));
   H('seekto',d=>{if(d&&isFinite(d.seekTime)){au.currentTime=d.seekTime;upd()}})}
 
